@@ -4,7 +4,7 @@ if(NOT FXSDK_PLATFORM_LONG STREQUAL "exword")
   message(FATAL_ERROR "Configure with the fxSDK EXWORD.cmake toolchain")
 endif()
 
-set(EDELWEISS_REF "c452e9a3adf600750cd54d6c877da8f701ef4964" CACHE STRING "Edelweiss branch/tag/commit")
+set(EDELWEISS_REF "4514e35f945e1de3aaaa6491788a2e59c728b8e1" CACHE STRING "Edelweiss branch/tag/commit")
 set(EXWORD_APP_ID "TOYBX" CACHE STRING "5-character EX-word install ID")
 set(EXWORD_MODULE "toybox" CACHE STRING "D01 filename, <=6 characters for elf2d01")
 set(EXWORD_APP_TITLE "Toybox Shell" CACHE STRING "Dictionary add-in title")
