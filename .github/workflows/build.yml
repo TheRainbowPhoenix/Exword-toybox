@@ -21,7 +21,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: TheRainbowPhoenix/Edelweiss
-          ref: 5acc6ddf940374bf9159f959a97eb31854ced152
+          ref: c452e9a3adf600750cd54d6c877da8f701ef4964
           path: dependencies/edelweiss
       - uses: actions/checkout@v4
         with:
@@ -45,7 +45,7 @@ jobs:
         run: |
           set -euo pipefail
           git clone --depth=1 --branch perf-exword https://github.com/TheRainbowPhoenix/gint-exword.git /tmp/gint-src
-          git -C /tmp/gint-src checkout 18791f310f3892f53ed573264fca3b6b7a3cd37d
+          git -C /tmp/gint-src checkout f725284510a838f72f8b8e3df67d44d0d7874151
           cmake -S /tmp/gint-src -B /tmp/gint-build \
             -DCMAKE_TOOLCHAIN_FILE=/tmp/fxsdk-exword/lib/cmake/fxsdk/EXWORD.cmake \
             -DCMAKE_INSTALL_PREFIX=/tmp/gint-exword \
