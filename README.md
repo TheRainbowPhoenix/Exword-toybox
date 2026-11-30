@@ -60,6 +60,11 @@ These are the initial small editors, **not** upstream BusyBox vi or GNU nano.
 A proper BusyBox `vi.c` port will be an explicit later step after implementing
 `termios`/TTY compatibility and testing on-device.
 
+## asmsh (optional snapshot import)
+
+See [asmsh builds, native command usage, and RuK validation](docs/ASMSH.md).
+Once the supplied source snapshot is imported, the package includes `asmsh.edl` as the fifth bundle.
+
 ## API
 
 `include/shell_api.h` extends the upstream `struct edl_api` **by appending**
@@ -107,7 +112,7 @@ trying filesystem modifications. Destructive writes, including editor saves,
 are not yet validated on physical hardware.
 
 The bounded resident command registry supports **five EDL bundles and 48 total
-applet names**. The fifth slot can host the optional `qjs.edl` JavaScript
+applet names**. When `asmsh.edl` is not installed, the fifth slot can host the optional `qjs.edl` JavaScript
 interpreter alongside the four standard bundles (`js FILE.JS [args...]`). The next milestone is read-only device verification (boot,
 keyboard, `help`, `pwd`, `modules`, `ls`, `cat`, module return), followed
 by controlled tests of disposable files and further BusyBox applet ports.

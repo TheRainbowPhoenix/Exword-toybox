@@ -63,3 +63,8 @@ cc -std=c11 -Wall -Wextra -Werror -Itests/stubs -Iinclude -Isrc \
   /tmp/toybox-utils-text.o /tmp/toybox-utils-misc.o \
   -o /tmp/toybox-utils-tests
 /tmp/toybox-utils-tests
+
+# The imported oracle corpus is deliberately kept out of the resident D01.
+if [[ -f src/asmsh/core.inc ]]; then
+  bash tests/check_asmsh.sh
+fi

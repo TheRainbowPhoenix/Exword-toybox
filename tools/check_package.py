@@ -12,6 +12,8 @@ expected = {
     'text': {'wc','head','grep','basename','dirname','uniq','sort','tail','more','hexdump'},
     'utils': {'rev','tac','nl','cut','tr','strings','comm','paste','fold','expand','seq','cmp','cksum','stat','du','find','printf','false'}
 }
+if (build/'asmsh.edl').exists():
+    expected['asmsh'] = {'asmsh'}
 boot = build / f'{module}.d01'
 data = boot.read_bytes()
 assert data[:16] == b'CASIODICPLUGIN10', 'invalid D01 header'
