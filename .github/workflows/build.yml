@@ -63,6 +63,9 @@ jobs:
           set -euo pipefail
           mkdir -p compiler
           src=dependencies/shecc
+          # Generate shecc config and headers before cross-compiling main.c.
+          make -C "$src" ARCH=riscv USE_QEMU=0 out/shecc
+          make -C "$src" ARCH=riscv USE_QEMU=0 sh4-vir
           cc=sh4a_nofpueb-elf-gcc
           flags=(-std=c99 -Os -ffunction-sections -fdata-sections)
           "$cc" "${flags[@]}" -Dedl_main=sh4cc_bridge_main \
@@ -83,7 +86,6 @@ jobs:
             compiler/sh4cc.elf compiler/sh4cc.edl --command sh4cc \
             --report compiler/sh4cc.json
           cp "$src/LICENSE" compiler/SH4CC.TXT
-          make -C "$src" ARCH=riscv USE_QEMU=0 sh4-vir
       - name: Validate exact compiler with Edelweiss ELF loader
         shell: bash
         run: |
