@@ -133,6 +133,7 @@ endforeach()
 target_sources(text PRIVATE src/busybox_text.c src/posix_tools.c)
 target_sources(utils PRIVATE src/utils_io.c src/utils_text.c src/utils_misc.c)
 target_sources(base PRIVATE src/posix.c)
+target_sources(editors PRIVATE src/editor_syntax.c)
 target_sources(text PRIVATE src/posix.c)
 
 if(ASMSH_BUILD)

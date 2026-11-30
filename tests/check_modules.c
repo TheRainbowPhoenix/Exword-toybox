@@ -75,6 +75,10 @@ static void mock_rect(int x,int y,int w,int h,uint16_t color)
 static void mock_text(int x,int y,uint16_t color,const char *s)
 {(void)x;(void)y;(void)color;(void)s;}
 static void mock_present(void) {}
+static void mock_blit(int x,int y,int w,int h,const uint16_t *pixels)
+{
+    assert(pixels && x>=0 && y>=0 && w>0 && h>0 && x+w<=528 && y+h<=320);
+}
 static int mock_key(void)
 {
     assert(keys!=NULL && key_index<80);
@@ -100,6 +104,7 @@ static void setup(void)
     sh.edl.rect=mock_rect;
     sh.edl.text=mock_text;
     sh.edl.present=mock_present;
+    sh.edl.blit=mock_blit;
     sh.console_write=mock_console;
     sh.resolve_path=mock_resolve;
     sh.file_size=mock_size;

@@ -9,7 +9,7 @@ cc -std=c11 -Wall -Wextra -Werror -pedantic -Iinclude \
 /tmp/toybox-name-tests
 cc -std=c11 -Wall -Wextra -Werror -fsyntax-only \
   -Itests/stubs -Iinclude -Isrc \
-  src/base.c src/text.c src/busybox_text.c src/editors.c src/posix.c src/posix_tools.c \
+  src/base.c src/text.c src/busybox_text.c src/editors.c src/editor_syntax.c src/posix.c src/posix_tools.c \
   src/utils.c src/utils_io.c src/utils_text.c src/utils_misc.c
 cc -std=c11 -Wall -Wextra -Werror -fsyntax-only \
   '-DEDL_APPID="TOYBX"' -Itests/stubs -Iinclude -Isrc \
@@ -24,8 +24,9 @@ cc -std=c11 -Wall -Wextra -Werror -Itests/stubs -Iinclude -Isrc \
   -c src/busybox_text.c -o /tmp/toybox-busybox.o
 cc -std=c11 -Wall -Wextra -Werror -Itests/stubs -Iinclude -Isrc \
   -Dedl_main=editor_edl_main -Dshell_commands=editor_commands -c src/editors.c -o /tmp/toybox-editors.o
+cc -std=c11 -Wall -Wextra -Werror -Iinclude -Isrc -c src/editor_syntax.c -o /tmp/toybox-syntax.o
 cc -std=c11 -Wall -Wextra -Werror -Itests/stubs -Iinclude -Isrc \
-  tests/check_modules.c /tmp/toybox-base.o /tmp/toybox-text.o /tmp/toybox-busybox.o /tmp/toybox-tools.o /tmp/toybox-posix.o /tmp/toybox-editors.o \
+  tests/check_modules.c /tmp/toybox-base.o /tmp/toybox-text.o /tmp/toybox-busybox.o /tmp/toybox-tools.o /tmp/toybox-posix.o /tmp/toybox-editors.o /tmp/toybox-syntax.o \
   -o /tmp/toybox-module-tests
 /tmp/toybox-module-tests
 python3 tools/check_sources.py
@@ -69,6 +70,11 @@ cc -std=c11 -Wall -Wextra -Werror -no-pie '-DEDL_APPID="TOYBX"' -Itests/stubs -I
   tests/check_programs.c src/names.c src/parser.c src/history.c src/terminal.c \
   src/io_bridge.c src/keymap.c -o /tmp/toybox-program-tests
 /tmp/toybox-program-tests
+# vi/nano limits and editing keys, and the colouriser, under sanitizers.
+cc -std=c11 -Wall -Wextra -Werror -g -fsanitize=address,undefined -fno-sanitize-recover=all \
+  -Itests/stubs -Iinclude -Isrc -Dedl_main=editor_edl_main -Dshell_commands=editor_commands \
+  tests/check_editor.c src/editor_syntax.c -o /tmp/toybox-editor-tests
+/tmp/toybox-editor-tests
 # The SH4CC tools build with the host compiler alone.
 make -s -C src/sh4cc OUT=/tmp/toybox-sh4cc HOSTCC=cc
 
