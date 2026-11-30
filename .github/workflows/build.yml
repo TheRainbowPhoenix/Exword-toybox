@@ -12,6 +12,26 @@ jobs:
       - uses: actions/checkout@v4
       - name: Host unit and syntax tests
         run: bash tests/run.sh
+  asmsh-native:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure native codec
+        run: cmake -S . -B native -DASMSH_NATIVE=ON -DCMAKE_BUILD_TYPE=Release
+      - name: Build native codec
+        run: cmake --build native --config Release
+      - name: Native oracle and CLI tests
+        run: ctest --test-dir native -C Release --output-on-failure
+      - uses: actions/upload-artifact@v4
+        with:
+          name: asmsh-${{ matrix.os }}
+          path: |
+            native/asmsh.elf
+            native/Release/asmsh.exe
+          if-no-files-found: error
   exword-build:
     runs-on: ubuntu-latest
     container:
@@ -21,12 +41,17 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: TheRainbowPhoenix/Edelweiss
-          ref: 72633557214d2ccaae671717d821a1d4e2f230f9
+          ref: 0847636675c03ada7359d18713ebed2eb8e08c8a
           path: dependencies/edelweiss
       - uses: actions/checkout@v4
         with:
           repository: TheRainbowPhoenix/exword-xd-a8500-TEST
           path: dependencies/metadata
+      - uses: actions/checkout@v4
+        with:
+          repository: TheRainbowPhoenix/RuK
+          ref: 64994e99e96bc6cca59f28d30eddc800f3b51d5e
+          path: dependencies/ruk
       - name: Install fxSDK EX-word toolchain and D01 packaging tool
         shell: bash
         run: |
@@ -44,7 +69,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          git clone --depth=1 --branch exword https://github.com/TheRainbowPhoenix/gint-exword.git /tmp/gint-src
+          git clone --depth=1 --branch perf-exword https://github.com/TheRainbowPhoenix/gint-exword.git /tmp/gint-src
+          git -C /tmp/gint-src checkout f725284510a838f72f8b8e3df67d44d0d7874151
           cmake -S /tmp/gint-src -B /tmp/gint-build \
             -DCMAKE_TOOLCHAIN_FILE=/tmp/fxsdk-exword/lib/cmake/fxsdk/EXWORD.cmake \
             -DCMAKE_INSTALL_PREFIX=/tmp/gint-exword \
@@ -65,11 +91,17 @@ jobs:
             -DCMAKE_PREFIX_PATH=/tmp/gint-exword \
             '-DCMAKE_MODULE_PATH=/tmp/gint-exword/lib/cmake/fxsdk;/tmp/fxsdk-exword/lib/cmake/fxsdk' \
             -DFETCHCONTENT_SOURCE_DIR_EDELWEISS="$GITHUB_WORKSPACE/dependencies/edelweiss" \
+            -DASMSH_BUILD=ON -DASMSH_BUILD_TEST_EDL=ON \
             -DEXWORD_METADATA_SOURCE="$GITHUB_WORKSPACE/dependencies/metadata"
           cmake --build build --parallel 2
           # It must survive the static linker and appear in Toybox, not only libgint.
           grep _gint_crash_draw build/toybox.map
           python3 tools/check_package.py build
+          test -f build/asmsh.edl
+      - name: RuK asmsh EDL smoke and oracle corpus
+        shell: bash
+        timeout-minutes: 45
+        run: python3 tools/test_asmsh_ruk.py dependencies/ruk build/asmsh.edl --full build/asmtest.edl
       - uses: actions/upload-artifact@v4
         with:
           name: Toybox-ja
