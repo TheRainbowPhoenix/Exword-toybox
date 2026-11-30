@@ -8,16 +8,14 @@ assume those encodings are suitable for arbitrary program addresses.
 
 ## Import and build
 
-The large source archive could not be uploaded through the GitHub connector.
-Import the exact user-provided clemu-sh4cc_scripts-asmsh-c.zip once, then commit
-the three generated .inc files. The archive is not required thereafter:
+The oracle snapshot is vendored in src/asmsh/*.inc. No source ZIP or proprietary
+assembler is needed to build. To regenerate from the original supplied archive:
 
     python3 tools/import_asmsh.py /path/to/clemu-sh4cc_scripts-asmsh-c.zip
     git add src/asmsh/
     git commit -m "Vendor asmsh oracle snapshot"
 
-Build with the usual EX-word CMake/toolchain invocation. ASMSH_BUILD defaults
-to ON when the snapshot exists; the Japanese and Chinese install packages then
+Build with the usual EX-word CMake/toolchain invocation. ASMSH_BUILD defaults to ON with the vendored snapshot; the Japanese and Chinese install packages then
 contain asmsh.edl. Explicitly enable with -DASMSH_BUILD=ON. Alternatively pass
 -DASMSH_ARCHIVE=/path/to/archive.zip at configure time. The resident D01 is
 unchanged: its manifest scanner already supports five modules and 48 commands.

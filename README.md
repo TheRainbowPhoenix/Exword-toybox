@@ -12,6 +12,7 @@ TOYBX/_CONTENT/
     text.edl        wc head grep basename dirname uniq sort tail more hexdump
     utils.edl       rev tac nl cut tr strings comm paste fold expand
                     seq cmp cksum stat du find printf false
+    asmsh.edl       SH4AL-DSP instruction assembler/disassembler
 ```
 
 A module declares an applet manifest as a **non-loaded** `.edl.cmd` ELF section,
@@ -60,10 +61,10 @@ These are the initial small editors, **not** upstream BusyBox vi or GNU nano.
 A proper BusyBox `vi.c` port will be an explicit later step after implementing
 `termios`/TTY compatibility and testing on-device.
 
-## asmsh (optional snapshot import)
+## asmsh (SH4AL-DSP instruction codec)
 
 See [asmsh builds, native command usage, and RuK validation](docs/ASMSH.md).
-Once the supplied source snapshot is imported, the package includes `asmsh.edl` as the fifth bundle.
+The package includes `asmsh.edl` as the fifth bundle by default.
 
 ## API
 
