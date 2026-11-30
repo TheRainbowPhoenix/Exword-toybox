@@ -1,5 +1,9 @@
 # asmsh for Toybox
 
+> The default install package now ships SH4CC's file assembler as `asmsh.edl`
+> (see [SH4CC.md](SH4CC.md)). This instruction codec is still built as
+> `build/asmsh.edl`; configure with `-DSH4CC_TOOLS=OFF` to package it.
+
 This integration uses the supplied asmsh-c C oracle snapshot, not the Python
 assembler or a Renesas executable. The shared frontend is an instruction codec,
 not a complete assembler for files with symbols, labels, sections or relocations.

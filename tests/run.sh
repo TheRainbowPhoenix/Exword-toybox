@@ -64,6 +64,14 @@ cc -std=c11 -Wall -Wextra -Werror -Itests/stubs -Iinclude -Isrc \
   -o /tmp/toybox-utils-tests
 /tmp/toybox-utils-tests
 
+# Command lookup, EDL slots, protection and the cc builtin of the resident shell.
+cc -std=c11 -Wall -Wextra -Werror -no-pie '-DEDL_APPID="TOYBX"' -Itests/stubs -Iinclude -Isrc \
+  tests/check_programs.c src/names.c src/parser.c src/history.c src/terminal.c \
+  src/io_bridge.c src/keymap.c -o /tmp/toybox-program-tests
+/tmp/toybox-program-tests
+# The SH4CC tools build with the host compiler alone.
+make -s -C src/sh4cc OUT=/tmp/toybox-sh4cc HOSTCC=cc
+
 # The imported oracle corpus is deliberately kept out of the resident D01.
 if [[ -f src/asmsh/core.inc ]]; then
   bash tests/check_asmsh.sh

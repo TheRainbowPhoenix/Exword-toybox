@@ -105,7 +105,6 @@ jobs:
             compiler/sh4cc.json
           if-no-files-found: error
   exword-build:
-    needs: sh4cc-build
     runs-on: ubuntu-latest
     container:
       image: ghcr.io/therainbowphoenix/gint-docker:main
@@ -155,10 +154,6 @@ jobs:
           sh-elf-nm --defined-only /tmp/gint-exword/lib/libgint-exword.a | grep _gint_crash_draw
           python3 -m py_compile /tmp/gint-src/tools/decode_crash.py
           python3 /tmp/gint-src/tools/test_crash_qr.py
-      - uses: actions/download-artifact@v4
-        with:
-          name: sh4cc-compat
-          path: compiler
       - name: Configure and compile shell + applet packs
         shell: bash
         run: |
@@ -169,8 +164,6 @@ jobs:
             '-DCMAKE_MODULE_PATH=/tmp/gint-exword/lib/cmake/fxsdk;/tmp/fxsdk-exword/lib/cmake/fxsdk' \
             -DFETCHCONTENT_SOURCE_DIR_EDELWEISS="$GITHUB_WORKSPACE/dependencies/edelweiss" \
             -DASMSH_BUILD=ON -DASMSH_BUILD_TEST_EDL=ON \
-            -DSH4CC_EDL="$GITHUB_WORKSPACE/compiler/sh4cc.edl" \
-            -DSH4CC_LICENSE="$GITHUB_WORKSPACE/compiler/SH4CC.TXT" \
             -DEXWORD_METADATA_SOURCE="$GITHUB_WORKSPACE/dependencies/metadata"
           cmake --build build --parallel 2
           # It must survive the static linker and appear in Toybox, not only libgint.
@@ -179,6 +172,9 @@ jobs:
           test -f build/asmsh.edl
           test -f build/packages/ja/TOYBX/sh4cc.edl
           test -f build/packages/cn/TOYBX/sh4cc.edl
+          test -f build/packages/ja/TOYBX/shlink.edl
+          test -f build/packages/ja/TOYBX/asmsh.edl
+          test -f build/packages/ja/TOYBX/edlrt.obj
       - uses: actions/upload-artifact@v4
         with:
           name: Toybox-ja
@@ -189,6 +185,10 @@ jobs:
           name: Toybox-cn
           path: build/packages/cn/
           if-no-files-found: error
+      - name: RuK SH4CC tools compile, link and run under shell rules
+        shell: bash
+        timeout-minutes: 15
+        run: python3 tools/test_sh4cc_tools_ruk.py dependencies/ruk build/sh4cc-tools
       - name: RuK asmsh EDL smoke and oracle corpus
         shell: bash
         timeout-minutes: 45

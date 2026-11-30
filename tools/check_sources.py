@@ -20,6 +20,6 @@ for name, expected in modules.items():
 modules['sh4cc'] = {'sh4cc'}  # pinned external compiler bundle
 assert sum(len(cmd)+1 for names in modules.values() for cmd in names) <= 256, 'D01 packed command-name pool overflow'
 assert sum(len(names) for names in modules.values()) <= 48, 'D01 route limit exceeded'
-assert len(modules) <= 6, 'D01 module limit exceeded'
+assert len(modules) + 2 <= 10, 'D01 slot limit exceeded'  # plus shlink, asmsh programs
 assert len('toybox.d01') <= 12
 print('PASS: module manifest source names and 8.3 filenames')

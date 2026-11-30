@@ -16,6 +16,9 @@ if (build/'asmsh.edl').exists():
     expected['asmsh'] = {'asmsh'}
 if (build/'sh4cc.edl').exists():
     expected['sh4cc'] = {'sh4cc'}
+# SH4CC tools are plain programs: no manifest, run by file name.
+tools = build/'sh4cc-tools'
+tool_files = ['sh4cc.edl', 'shlink.edl', 'asmsh.edl', 'edlrt.obj'] if tools.is_dir() else []
 boot = build / f'{module}.d01'
 data = boot.read_bytes()
 assert data[:16] == b'CASIODICPLUGIN10', 'invalid D01 header'
@@ -65,11 +68,24 @@ for stem,commands in expected.items():
     assert actual == commands, (stem, actual, commands)
     print(f'PASS: {stem}.edl: {len(commands)} applets')
 
+for name in tool_files:
+    b = (tools/name).read_bytes()
+    assert b[:7] == b'\x7fELF\x01\x02\x01', name
+    assert struct.unpack_from('>H', b, 18)[0] == 42, name
+    kind = struct.unpack_from('>H', b, 16)[0]
+    assert kind == (1 if name.endswith('.obj') else 2), name
+    if kind == 2:
+        assert b'.edl.reloc' in b, name
+    print(f'PASS: sh4cc-tools/{name}: {len(b)} bytes')
+
 for locale in ('ja','cn'):
     folder = build / 'packages' / locale / app_id
     if folder.exists():
         for basename in [boot.name]+[f'{name}.edl' for name in expected]:
-            assert (folder/basename).read_bytes() == (build/basename).read_bytes()
+            if basename not in tool_files:  # SH4CC's asmsh.edl replaces the codec
+                assert (folder/basename).read_bytes() == (build/basename).read_bytes()
+        for name in tool_files:
+            assert (folder/name).read_bytes() == (tools/name).read_bytes()
         if 'sh4cc' in expected:
             assert (folder/'SH4CC.TXT').read_bytes() == (build/'SH4CC.TXT').read_bytes()
         assert (folder/'fileinfo.cji').is_file()

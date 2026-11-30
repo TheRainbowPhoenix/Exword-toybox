@@ -1,27 +1,78 @@
-# Resident C compiler
+# On-device C toolchain (SH4CC SON5H)
 
-The CI package contains the 960 KiB compatibility-profile compiler built from
-[shecc-superh P13](https://github.com/TheRainbowPhoenix/shecc-superh/commit/3e1858bf6f95a440ed53b5f0682e98fbf94b0181).
-The source revision passed 163 resident RuK tests. Toybox adds a small argv
-adapter; native SH4 output is the default.
+The install package carries four files, built from `src/sh4cc/`:
 
-Install the entire localized TOYBX folder. In Toybox, use a writable work
-directory (installed executable files are deliberately write-protected):
+| file | does |
+|---|---|
+| `sh4cc.edl` | C subset to SH ELF object |
+| `shlink.edl` | objects to a runnable `.edl` |
+| `asmsh.edl` | SH4AL-DSP assembler (source file to object or flat binary) |
+| `edlrt.obj` | runtime for programs with `main()` |
 
-```
-mkdir work
-cd work
-sh4cc hello.c hello.edl
-sh4cc -O0 hello.c hello.edl
-sh4cc --memory-stats hello.c hello.edl
-sh4cc --rv32-out hello.c hello.elf
-```
+They need only a host C compiler and `make` to build (`make -C src/sh4cc`, or the
+normal CMake build). **Tested in emulation and on a PC, not on a calculator.**
 
-The input is a supported subset of C with no target libc. Output is a standalone
-native EDL or RV32 ELF, not an automatically registered Toybox applet. The
-existing loader's firmware fingerprints and memory guards remain unchanged.
-The extended 2/4 MiB emulator profiles are not shipped. The production package
-is tested with the pinned Edelweiss loader at both firmware arena bases and
-with RuK using Toybox's exact argv layout; physical calculator execution remains
-experimental. The compiler license is included as SH4CC.TXT. For local builds,
-set CMake SH4CC_EDL and SH4CC_LICENSE to the prebuilt files.
+## From source to command
+
+    EX> cd work
+    EX> cc main.c                     main.c -> main.obj -> main.edl
+    EX> main one two
+
+`cc [-o out.edl] a.c b.c c.obj` handles up to 6 inputs. The same by hand:
+
+    EX> sh4cc main.c -o main.obj
+    EX> shlink -o main.edl edlrt.obj main.obj
+    EX> asmsh part.src -object part.obj
+    EX> shlink -o main.edl edlrt.obj main.obj part.obj
+
+`edlrt.obj` is found from any directory: a bare input name that does not exist in
+the current directory is also looked up next to the tool. Object and output names
+must be 8.3 (stem of 8 characters at most).
+
+## Writing programs
+
+There is no libc. `edlrt.obj` provides these; declare the ones you use:
+
+    int open(char *path, int flags, int mode);   /* flags 0 read, 577 write new */
+    int read(int fd, char *buffer, int count);
+    int write(int fd, char *buffer, int count);  /* fd 1: the terminal */
+    int close(int fd);
+    int unlink(char *path);
+    void exit(int status);
+
+    int main(int argc, char **argv) {
+      write(1, "hello\n", 6);
+      return 0;
+    }
+
+A non-zero return from `main` is shown as `applet exit status`.
+
+C subset: integers, pointers, arrays, structs, enum, typedef, function pointers,
+static locals, switch, initializers, `#include`, object-like `#define`,
+`#ifdef/#ifndef/#else`, `__asm__` functions. Not supported: float, long long,
+union, bitfields, goto, varargs, struct pass or return by value, function-like
+macros, `#if/#elif`, declarations inside `for()`, structs or enums declared inside
+a function.
+
+## Limits
+
+sh4cc uses about 895 KB of the 960 KB payload arena, shlink about 805 KB. Per
+function: 3600 syntax nodes, 2000 IR instructions, 1100 values, 400 basic blocks.
+Per object: 64 KB of code, 1100 live symbols, 24 KB of names, 600 macros. Large
+initialized data passes through temporary files next to the output
+(`NAME.td/.ts/.tr`, left behind after an error). shlink: 768 KB of input, 32
+objects, 2048 global symbols.
+
+Under Toybox all file access goes through the shell services, which move 128
+bytes per native call. Small programs are unaffected; large sources or objects may
+be slow, and this has not been timed on a device.
+
+## If `edlrt.obj` did not transfer
+
+If your upload tool refuses `.obj` files, copy `src/sh4cc/rt/edlrt.c` to the
+device and build it there: `sh4cc edlrt.c -o edlrt.obj`.
+
+## The previous shecc compiler
+
+`-DSH4CC_TOOLS=OFF -DSH4CC_EDL=... -DSH4CC_LICENSE=...` still packages the
+prebuilt shecc-superh `sh4cc.edl` (CI job `sh4cc-build`) instead of these tools.

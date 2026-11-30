@@ -12,8 +12,10 @@ TOYBX/_CONTENT/
     text.edl        wc head grep basename dirname uniq sort tail more hexdump
     utils.edl       rev tac nl cut tr strings comm paste fold expand
                     seq cmp cksum stat du find printf false
-    asmsh.edl       SH4AL-DSP instruction assembler/disassembler
-    sh4cc.edl       Native SH4 C compiler (SSA/VIR, optional RV32 output)
+    sh4cc.edl       C compiler (SH4CC SON5H): C subset to .obj
+    shlink.edl      linker: .obj files to a runnable .edl
+    asmsh.edl       SH4AL-DSP assembler: source file to .obj or flat binary
+    edlrt.obj       runtime linked into programs that have main()
 ```
 
 A module declares an applet manifest as a **non-loaded** `.edl.cmd` ELF section,
@@ -21,6 +23,27 @@ with a fixed `CMD1` header and 24 fixed 16-byte command names. The D01 scans
 adjacent EDLs, validates manifests without executing them, maps names to modules,
 then loads exactly one EDL per invocation with the Edelweiss loader. Applets
 return to the same D01 and persistent shell state. No recursive EDL loading.
+
+## Build and run programs on the device
+
+```text
+EX> mkdir work
+EX> cd work
+EX> vi main.c
+EX> cc main.c            (sh4cc main.c -o main.obj, then shlink -> main.edl)
+EX> main one two
+```
+
+A command that no bundle declares is looked up as `NAME.edl` in the current
+directory, then in the add-in folder, each time it is typed: no reboot and no
+registration. Paths work too (`work/main`). See [docs/SH4CC.md](docs/SH4CC.md).
+
+## EDL slots
+
+The resident has **10 slots** for EDLs in the add-in folder. Command bundles
+(with a manifest) take slots first, then plain programs; `modules` shows them and
+`help` also lists programs in the current directory. Both re-read the folder.
+A program beyond the tenth slot is not listed there but still runs by name.
 
 ## Controls
 
@@ -62,12 +85,12 @@ These are the initial small editors, **not** upstream BusyBox vi or GNU nano.
 A proper BusyBox `vi.c` port will be an explicit later step after implementing
 `termios`/TTY compatibility and testing on-device.
 
-## asmsh (SH4AL-DSP instruction codec)
+## asmsh and sh4cc
 
-See [asmsh builds, native command usage, and RuK validation](docs/ASMSH.md).
-The package includes `asmsh.edl` as the fifth bundle by default. CI also packages
-`sh4cc.edl` as the sixth bundle, built from a pinned, resident-tested shecc-superh
-revision. See [sh4cc usage and limits](docs/SH4CC.md).
+By default the package carries the SH4CC tools, so `asmsh.edl` is SH4CC's file
+assembler and `sh4cc.edl` its compiler. Configure with `-DSH4CC_TOOLS=OFF` to
+package the instruction codec ([docs/ASMSH.md](docs/ASMSH.md)) as `asmsh.edl`
+instead; it is built either way as `build/asmsh.edl`.
 
 ## API
 
@@ -115,9 +138,9 @@ See the [read-only device smoke-test checklist](docs/SMOKE_TEST.md) before
 trying filesystem modifications. Destructive writes, including editor saves,
 are not yet validated on physical hardware.
 
-The bounded resident command registry supports **six EDL bundles and 48 total
-applet names**. When `asmsh.edl` is not installed, a free slot can host the optional `qjs.edl` JavaScript
-interpreter alongside the four standard bundles (`js FILE.JS [args...]`). The next milestone is read-only device verification (boot,
+The bounded resident registry has **ten EDL slots and 48 manifest applet
+names**. The default package uses seven slots, leaving room for the optional
+`qjs.edl` JavaScript interpreter (`js FILE.JS [args...]`) and your programs. The next milestone is read-only device verification (boot,
 keyboard, `help`, `pwd`, `modules`, `ls`, `cat`, module return), followed
 by controlled tests of disposable files and further BusyBox applet ports.
 
@@ -140,8 +163,9 @@ silently truncated to a possibly colliding destination.
 directory; `rm` refuses to delete a directory. File writes and editor saves
 are backed by the native API, but overwrite/truncate still deletes and
 recreates the file and is **not atomic**. Never edit important or sole-copy data
-before validating on your exact EX-word firmware. Executable `.edl`/`.d01`
-files in Toybox's installed directory remain write-protected.
+before validating on your exact EX-word firmware. In Toybox's installed
+directory, `.d01` files, command bundles and the packaged tools are
+write-protected; other `.edl` files (programs you build) are not.
 
 ## BusyBox source-level ports
 

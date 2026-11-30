@@ -47,6 +47,16 @@ if(NOT FXSDK_PLATFORM_LONG STREQUAL "exword")
   message(FATAL_ERROR "Configure with the fxSDK EXWORD.cmake toolchain")
 endif()
 
+# SH4CC SON5H provides sh4cc.edl, shlink.edl, asmsh.edl and edlrt.obj. It is on
+# unless a prebuilt shecc sh4cc.edl was given. The instruction codec in
+# src/asmsh.c is still built as build/asmsh.edl, but SH4CC's assembler takes the
+# asmsh.edl name in the install package.
+if(DEFINED CACHE{SH4CC_EDL} AND NOT "$CACHE{SH4CC_EDL}" STREQUAL "")
+  set(sh4cc_tools_default OFF)
+else()
+  set(sh4cc_tools_default ON)
+endif()
+option(SH4CC_TOOLS "Package the SH4CC compiler, linker and assembler" ${sh4cc_tools_default})
 set(EDELWEISS_REF "0847636675c03ada7359d18713ebed2eb8e08c8a" CACHE STRING "Edelweiss branch/tag/commit")
 set(EXWORD_APP_ID "TOYBX" CACHE STRING "5-character EX-word install ID")
 set(EXWORD_MODULE "toybox" CACHE STRING "D01 filename, <=6 characters for elf2d01")
@@ -56,6 +66,9 @@ set(SH4CC_EDL "" CACHE FILEPATH "Prebuilt compatibility-profile sh4cc.edl")
 set(SH4CC_LICENSE "" CACHE FILEPATH "License accompanying sh4cc.edl")
 if(SH4CC_EDL AND (NOT EXISTS "${SH4CC_EDL}" OR NOT EXISTS "${SH4CC_LICENSE}"))
   message(FATAL_ERROR "SH4CC_EDL requires a valid EDL and SH4CC_LICENSE")
+endif()
+if(SH4CC_EDL AND SH4CC_TOOLS)
+  message(FATAL_ERROR "SH4CC_EDL and SH4CC_TOOLS both provide sh4cc.edl; set only one")
 endif()
 if(NOT EXWORD_APP_ID MATCHES "^[A-Z0-9][A-Z0-9][A-Z0-9][A-Z0-9][A-Z0-9]$")
   message(FATAL_ERROR "EXWORD_APP_ID must be 5 uppercase letters/digits")
@@ -132,6 +145,25 @@ if(ASMSH_BUILD_TEST_EDL)
   target_compile_definitions(asmtest PRIVATE ASMSH_SELFTEST)
 endif()
 
+# The tools are built by SH4CC itself, so they only need a host C compiler.
+set(sh4cc_tool_files)
+if(SH4CC_TOOLS)
+  find_program(SH4CC_HOSTCC NAMES gcc cc clang REQUIRED)
+  find_program(SH4CC_MAKE NAMES make gmake REQUIRED)
+  set(sh4cc_out "${CMAKE_BINARY_DIR}/sh4cc-tools")
+  foreach(f IN ITEMS sh4cc.edl shlink.edl asmsh.edl edlrt.obj)
+    list(APPEND sh4cc_tool_files "${sh4cc_out}/${f}")
+  endforeach()
+  file(GLOB_RECURSE sh4cc_sources CONFIGURE_DEPENDS
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/sh4cc/*.c" "${CMAKE_CURRENT_SOURCE_DIR}/src/sh4cc/*.h")
+  add_custom_command(OUTPUT ${sh4cc_tool_files}
+    COMMAND "${SH4CC_MAKE}" -C "${CMAKE_CURRENT_SOURCE_DIR}/src/sh4cc"
+      "OUT=${sh4cc_out}" "HOSTCC=${SH4CC_HOSTCC}"
+    DEPENDS ${sh4cc_sources} "${CMAKE_CURRENT_SOURCE_DIR}/src/sh4cc/Makefile"
+    VERBATIM COMMENT "Building the SH4CC tools")
+  add_custom_target(sh4cc_tools ALL DEPENDS ${sh4cc_tool_files})
+endif()
+
 if(SH4CC_EDL)
   configure_file("${SH4CC_EDL}" "${CMAKE_BINARY_DIR}/sh4cc.edl" COPYONLY)
   configure_file("${SH4CC_LICENSE}" "${CMAKE_BINARY_DIR}/SH4CC.TXT" COPYONLY)
@@ -168,7 +200,13 @@ if(SHELL_BUILD_PACKAGES)
           "${CMAKE_BINARY_DIR}/SH4CC.TXT" "${CMAKE_BINARY_DIR}/packages/${locale}/${EXWORD_APP_ID}/SH4CC.TXT"
         DEPENDS toybox_modules_${locale} VERBATIM)
     endif()
-    if(ASMSH_BUILD)
+    if(SH4CC_TOOLS)
+      add_custom_target(toybox_sh4cc_tools_${locale} ALL
+        COMMAND "${CMAKE_COMMAND}" -E copy_if_different ${sh4cc_tool_files}
+          "${CMAKE_BINARY_DIR}/packages/${locale}/${EXWORD_APP_ID}"
+        DEPENDS toybox_modules_${locale} sh4cc_tools VERBATIM)
+    endif()
+    if(ASMSH_BUILD AND NOT SH4CC_TOOLS)
       add_custom_target(toybox_asmsh_${locale} ALL
         COMMAND "${CMAKE_COMMAND}" -E copy_if_different
           "$<TARGET_FILE:asmsh>" "${CMAKE_BINARY_DIR}/packages/${locale}/${EXWORD_APP_ID}/asmsh.edl"

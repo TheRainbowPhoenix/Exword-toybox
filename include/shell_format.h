@@ -6,10 +6,13 @@
 #define SHELL_MANIFEST_VERSION 1u
 #define SHELL_MAX_COMMANDS 24u
 #define SHELL_NAME_SIZE 16u
-#define SHELL_MAX_MODULES 6u
+/* EDL slots: command bundles and programs listed from the add-in folder.
+   Programs can also be run by file name without a slot. */
+#define SHELL_MAX_MODULES 10u
 #define SHELL_MAX_ARGS 16u
 #define SHELL_LINE_SIZE 192u
-struct shell_manifest {
+struct shell_manifest
+{
     uint32_t magic, version, count;
     char names[SHELL_MAX_COMMANDS][SHELL_NAME_SIZE];
 };
