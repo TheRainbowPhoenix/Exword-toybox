@@ -52,6 +52,11 @@ set(EXWORD_APP_ID "TOYBX" CACHE STRING "5-character EX-word install ID")
 set(EXWORD_MODULE "toybox" CACHE STRING "D01 filename, <=6 characters for elf2d01")
 set(EXWORD_APP_TITLE "Toybox Shell" CACHE STRING "Dictionary add-in title")
 option(SHELL_BUILD_PACKAGES "Build localized install packages" ON)
+set(SH4CC_EDL "" CACHE FILEPATH "Prebuilt compatibility-profile sh4cc.edl")
+set(SH4CC_LICENSE "" CACHE FILEPATH "License accompanying sh4cc.edl")
+if(SH4CC_EDL AND (NOT EXISTS "${SH4CC_EDL}" OR NOT EXISTS "${SH4CC_LICENSE}"))
+  message(FATAL_ERROR "SH4CC_EDL requires a valid EDL and SH4CC_LICENSE")
+endif()
 if(NOT EXWORD_APP_ID MATCHES "^[A-Z0-9][A-Z0-9][A-Z0-9][A-Z0-9][A-Z0-9]$")
   message(FATAL_ERROR "EXWORD_APP_ID must be 5 uppercase letters/digits")
 endif()
@@ -127,6 +132,11 @@ if(ASMSH_BUILD_TEST_EDL)
   target_compile_definitions(asmtest PRIVATE ASMSH_SELFTEST)
 endif()
 
+if(SH4CC_EDL)
+  configure_file("${SH4CC_EDL}" "${CMAKE_BINARY_DIR}/sh4cc.edl" COPYONLY)
+  configure_file("${SH4CC_LICENSE}" "${CMAKE_BINARY_DIR}/SH4CC.TXT" COPYONLY)
+endif()
+
 if(SHELL_BUILD_PACKAGES)
   if(NOT EXWORD_METADATA_SOURCE)
     message(FATAL_ERROR "EXWORD_METADATA_SOURCE must point to the EX-word metadata repository")
@@ -150,6 +160,14 @@ if(SHELL_BUILD_PACKAGES)
         "${CMAKE_CURRENT_SOURCE_DIR}/COPYING.BUSYBOX"
         "${CMAKE_BINARY_DIR}/packages/${locale}/${EXWORD_APP_ID}/COPYING.TXT"
       DEPENDS toybox_package_${locale} base editors text utils VERBATIM)
+    if(SH4CC_EDL)
+      add_custom_target(toybox_sh4cc_${locale} ALL
+        COMMAND "${CMAKE_COMMAND}" -E copy_if_different
+          "${CMAKE_BINARY_DIR}/sh4cc.edl" "${CMAKE_BINARY_DIR}/packages/${locale}/${EXWORD_APP_ID}/sh4cc.edl"
+        COMMAND "${CMAKE_COMMAND}" -E copy_if_different
+          "${CMAKE_BINARY_DIR}/SH4CC.TXT" "${CMAKE_BINARY_DIR}/packages/${locale}/${EXWORD_APP_ID}/SH4CC.TXT"
+        DEPENDS toybox_modules_${locale} VERBATIM)
+    endif()
     if(ASMSH_BUILD)
       add_custom_target(toybox_asmsh_${locale} ALL
         COMMAND "${CMAKE_COMMAND}" -E copy_if_different

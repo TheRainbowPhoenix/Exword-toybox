@@ -13,6 +13,7 @@ TOYBX/_CONTENT/
     utils.edl       rev tac nl cut tr strings comm paste fold expand
                     seq cmp cksum stat du find printf false
     asmsh.edl       SH4AL-DSP instruction assembler/disassembler
+    sh4cc.edl       Native SH4 C compiler (SSA/VIR, optional RV32 output)
 ```
 
 A module declares an applet manifest as a **non-loaded** `.edl.cmd` ELF section,
@@ -64,7 +65,9 @@ A proper BusyBox `vi.c` port will be an explicit later step after implementing
 ## asmsh (SH4AL-DSP instruction codec)
 
 See [asmsh builds, native command usage, and RuK validation](docs/ASMSH.md).
-The package includes `asmsh.edl` as the fifth bundle by default.
+The package includes `asmsh.edl` as the fifth bundle by default. CI also packages
+`sh4cc.edl` as the sixth bundle, built from a pinned, resident-tested shecc-superh
+revision. See [sh4cc usage and limits](docs/SH4CC.md).
 
 ## API
 
@@ -112,8 +115,8 @@ See the [read-only device smoke-test checklist](docs/SMOKE_TEST.md) before
 trying filesystem modifications. Destructive writes, including editor saves,
 are not yet validated on physical hardware.
 
-The bounded resident command registry supports **five EDL bundles and 48 total
-applet names**. When `asmsh.edl` is not installed, the fifth slot can host the optional `qjs.edl` JavaScript
+The bounded resident command registry supports **six EDL bundles and 48 total
+applet names**. When `asmsh.edl` is not installed, a free slot can host the optional `qjs.edl` JavaScript
 interpreter alongside the four standard bundles (`js FILE.JS [args...]`). The next milestone is read-only device verification (boot,
 keyboard, `help`, `pwd`, `modules`, `ls`, `cat`, module return), followed
 by controlled tests of disposable files and further BusyBox applet ports.

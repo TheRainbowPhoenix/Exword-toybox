@@ -14,6 +14,8 @@ expected = {
 }
 if (build/'asmsh.edl').exists():
     expected['asmsh'] = {'asmsh'}
+if (build/'sh4cc.edl').exists():
+    expected['sh4cc'] = {'sh4cc'}
 boot = build / f'{module}.d01'
 data = boot.read_bytes()
 assert data[:16] == b'CASIODICPLUGIN10', 'invalid D01 header'
@@ -68,6 +70,8 @@ for locale in ('ja','cn'):
     if folder.exists():
         for basename in [boot.name]+[f'{name}.edl' for name in expected]:
             assert (folder/basename).read_bytes() == (build/basename).read_bytes()
+        if 'sh4cc' in expected:
+            assert (folder/'SH4CC.TXT').read_bytes() == (build/'SH4CC.TXT').read_bytes()
         assert (folder/'fileinfo.cji').is_file()
         assert list(folder.glob('*.htm'))
         assert (folder/'COPYING.TXT').read_bytes() == (Path(__file__).resolve().parents[1]/'COPYING.BUSYBOX').read_bytes()
