@@ -1094,6 +1094,16 @@ static int run_command(char *line)
     println("command not found; type help");
     return -1;
 }
+static int finish_session(void)
+{
+#ifdef __sh__
+    edl_reboot();
+#else
+    touch_exword_quit();
+    return -2;
+#endif
+}
+
 int main(void)
 {
     uint32_t boot_begin = rtc_ticks();
@@ -1107,14 +1117,13 @@ int main(void)
     if (rc)
     {
         char msg[60];
-        snprintf(msg, sizeof msg, "Unsupported firmware / memory (%d)", rc);
+        snprintf(msg, sizeof msg, "No usable SDRAM arena (%d)", rc);
         dtext(20, 48, WHITE, msg);
         dupdate();
         while (read_key() != SHELL_KEY_ESC)
         {
         }
-        touch_exword_quit();
-        return -2;
+        return finish_session();
     }
     int locate_rc = content_location();
     uint32_t boot_content = rtc_ticks();
@@ -1126,8 +1135,7 @@ int main(void)
         {
         }
         edl_profile_release();
-        touch_exword_quit();
-        return -2;
+        return finish_session();
     }
     memcpy(cwd, content, strlen(content) + 1);
     init_api();
@@ -1204,10 +1212,5 @@ int main(void)
         }
     }
     edl_profile_release();
-#ifdef __sh__
-    edl_reboot();
-#else
-    touch_exword_quit();
-    return -2;
-#endif
+    return finish_session();
 }

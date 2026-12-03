@@ -116,7 +116,8 @@ add_executable(toybox
   "${edelweiss_SOURCE_DIR}/sdk/reboot.S"
   "${EDL_HOST_DIR}/elf.c" "${EDL_HOST_DIR}/memory.c")
 target_include_directories(toybox PRIVATE include "${EDL_HOST_DIR}" "${edelweiss_SOURCE_DIR}/sdk")
-target_compile_definitions(toybox PRIVATE EDL_APPID="${EXWORD_APP_ID}")
+target_compile_definitions(toybox PRIVATE EDL_APPID="${EXWORD_APP_ID}"
+  EDL_HOSTED_RAM_BYTES=${EDL_HOSTED_RAM_BYTES})
 target_compile_options(toybox PRIVATE -Wall -Wextra -Os -flto=auto
   -fno-pic -fno-pie -fno-stack-protector)
 target_link_options(toybox PRIVATE -flto=auto -nostdlib -no-pie
