@@ -48,6 +48,8 @@ jobs:
           repository: TheRainbowPhoenix/Edelweiss
           ref: takeover
           path: dependencies/edelweiss
+      - name: Record Edelweiss takeover revision
+        run: git -C dependencies/edelweiss rev-parse HEAD
       - uses: actions/checkout@v4
         with:
           repository: TheRainbowPhoenix/RuK
@@ -115,6 +117,8 @@ jobs:
           repository: TheRainbowPhoenix/Edelweiss
           ref: takeover
           path: dependencies/edelweiss
+      - name: Record Edelweiss takeover revision
+        run: git -C dependencies/edelweiss rev-parse HEAD
       - uses: actions/checkout@v4
         with:
           repository: TheRainbowPhoenix/exword-xd-a8500-TEST
