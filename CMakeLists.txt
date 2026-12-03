@@ -57,7 +57,7 @@ else()
   set(sh4cc_tools_default ON)
 endif()
 option(SH4CC_TOOLS "Package the SH4CC compiler, linker and assembler" ${sh4cc_tools_default})
-set(EDELWEISS_REF "0847636675c03ada7359d18713ebed2eb8e08c8a" CACHE STRING "Edelweiss branch/tag/commit")
+set(EDELWEISS_REF "takeover" CACHE STRING "Edelweiss branch/tag/commit")
 set(EXWORD_APP_ID "TOYBX" CACHE STRING "5-character EX-word install ID")
 set(EXWORD_MODULE "toybox" CACHE STRING "D01 filename, <=6 characters for elf2d01")
 set(EXWORD_APP_TITLE "Toybox Shell" CACHE STRING "Dictionary add-in title")
@@ -113,6 +113,7 @@ add_executable(toybox
   "${EDL_HOST_DIR}/profile.c" "${EDL_HOST_DIR}/firmware.c"
   "${EDL_HOST_DIR}/scratch.c" "${EDL_HOST_DIR}/read_cache.c"
   "${EDL_HOST_DIR}/gint_exports.c" "${EDL_HOST_DIR}/native.S"
+  "${edelweiss_SOURCE_DIR}/sdk/reboot.S"
   "${EDL_HOST_DIR}/elf.c" "${EDL_HOST_DIR}/memory.c")
 target_include_directories(toybox PRIVATE include "${EDL_HOST_DIR}" "${edelweiss_SOURCE_DIR}/sdk")
 target_compile_definitions(toybox PRIVATE EDL_APPID="${EXWORD_APP_ID}")

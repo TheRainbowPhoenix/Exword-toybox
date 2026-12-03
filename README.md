@@ -340,3 +340,12 @@ preserves normal format escapes (\`\\n\`, \`\\t\`) inside double quotes so
 \`printf '%s\n' value\` and \`tr -d '\n' text.txt\` can work. Unquoted
 backslashes before ordinary filename letters remain intact for EX-word
 native paths; unquoted backslashes before spaces or quotes escape them.
+
+## Takeover branch
+
+Derived from `asmsh-toybox`; both CMake and CI use Edelweiss's
+`takeover` branch. Exiting the shell triggers its shared ROM reboot;
+returning from individual applets still returns to the shell. The shell's
+native filesystem and resident API still require the OS RAM and use the
+original validated arenas. It does not run in the standalone full-SDRAM
+loader yet. See [the upstream takeover contract](https://github.com/TheRainbowPhoenix/Edelweiss/blob/takeover/docs/TAKEOVER.md).

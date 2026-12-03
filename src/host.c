@@ -1,5 +1,8 @@
 /* Resident EX-word shell: standard gint D01, Edelweiss ELF loader and services. */
 #include "host.h"
+#ifdef __sh__
+#include "reboot.h"
+#endif
 #include "host_fs.h"
 #include "shell_names.h"
 #include "shell_parse.h"
@@ -1201,6 +1204,10 @@ int main(void)
         }
     }
     edl_profile_release();
+#ifdef __sh__
+    edl_reboot();
+#else
     touch_exword_quit();
     return -2;
+#endif
 }
