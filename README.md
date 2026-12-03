@@ -346,7 +346,7 @@ native paths; unquoted backslashes before spaces or quotes escape them.
 Derived from `asmsh-toybox`; both CMake and CI use Edelweiss's
 `takeover` branch. Exiting the shell triggers its shared ROM reboot;
 returning from individual applets still returns to the shell. The shell's native filesystem and resident API still require the OS RAM.
-Unknown ROMs now try the upstream generic SDRAM arena; the firmware
-fingerprint is not required. The experimental fallback rejects occupied,
-mapped or mirrored candidates. Reboot is not a storage rollback. It does not run in the standalone full-SDRAM
+The upstream loader uses fixed borrowed 1 MiB SDRAM arenas selected by
+RAM size, regardless of ROM identity. No empty-memory scan or bulk wipe;
+resident overlap and physical alias checks remain. Reboot is not a storage rollback. It does not run in the standalone full-SDRAM
 loader yet. See [the upstream takeover contract](https://github.com/TheRainbowPhoenix/Edelweiss/blob/takeover/docs/TAKEOVER.md).
